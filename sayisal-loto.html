@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎰 Çılgın Sayısal Loto</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  
+  body {
+    background: linear-gradient(135deg, #8B0000 0%, #e30613 50%, #8B0000 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #fff;
+  }
+  
+  .container { max-width: 1100px; margin: 0 auto; }
+  
+  header {
+    text-align: center;
+    background: rgba(0,0,0,0.4);
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+    border: 3px solid #ffd700;
+    box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
+  }
+  
+  header h1 {
+    font-size: 2.5em;
+    color: #ffd700;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+    letter-spacing: 2px;
+  }
+  
+  header p { margin-top: 8px; font-size: 1.1em; opacity: 0.9; }
+  
+  .panel {
+    background: rgba(255,255,255,0.95);
+    color: #333;
+    padding: 25px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  
+  .panel h2 {
+    color: #e30613;
+    margin-bottom: 15px;
+    border-bottom: 3px solid #ffd700;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  
+  .controls label { font-weight: bold; font-size: 1.1em; }
+  
+  .controls select {
+    padding: 10px 15px;
+    font-size: 1.1em;
+    border: 2px solid #e30613;
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+  }
+  
+  .btn {
+    padding: 12px 25px;
+    font-size: 1em;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .btn-random { background: linear-gradient(135deg, #e30613, #8B0000); }
+  .btn-fav { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #333; }
+  .btn-stat { background: linear-gradient(135deg, #1e88e5, #0d47a1); }
+  .btn-clear { background: linear-gradient(135deg, #757575, #424242); }
+  
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.3); }
+  .btn:active { transform: translateY(0); }
+  
+  .columns-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 15px;
+    margin-top: 20px;
+  }
+  
+  .column-card {
+    background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+    border: 2px solid #ffd700;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  }
+  
+  .column-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px dashed #e30613;
+  }
+  
+  .column-header h3 { color: #e30613; }
+  .column-type {
+    font-size: 0.8em;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: #ffd700;
+    color: #333;
+    font-weight: bold;
+  }
+  
+  .balls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+  
+  .ball {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2em;
+    color: #fff;
+    background: radial-gradient(circle at 30% 30%, #ff6b6b, #e30613 70%);
+    box-shadow: inset -3px -3px 8px rgba(0,0,0,0.3), 0 3px 6px rgba(0,0,0,0.3);
+    animation: popIn 0.5s ease-out;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+  }
+  
+  .ball.joker {
+    background: radial-gradient(circle at 30% 30%, #ffe066, #ffd700 70%);
+    color: #8B0000;
+    text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+  }
+  
+  @keyframes popIn {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(10deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  
+  .fav-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+    gap: 6px;
+    margin-top: 10px;
+  }
+  
+  .fav-num {
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    background: #fff;
+    color: #333;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .fav-num:hover { transform: scale(1.1); border-color: #e30613; }
+  .fav-num.selected {
+    background: linear-gradient(135deg, #e30613, #8B0000);
+    color: #fff;
+    border-color: #ffd700;
+    transform: scale(1.05);
+  }
+  
+  .stats-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  
+  .stat-item {
+    background: linear-gradient(135deg, #1e88e5, #0d47a1);
+    color: #fff;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .stat-item .num { font-size: 1.5em; color: #ffd700; }
+  .stat-item .count { font-size: 0.8em; opacity: 0.9; }
+  
+  .info-box {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 10px 15px;
+    border-radius: 5px;
+    color: #856404;
+    margin-top: 10px;
+    font-size: 0.9em;
+  }
+  
+  footer {
+    text-align: center;
+    padding: 20px;
+    color: #ffd700;
+    font-size: 0.9em;
+    opacity: 0.8;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  
+  <header>
+    <h1>🎰 ÇILGIN SAYISAL LOTO 🎰</h1>
+    <p>Şansını dene, 1-90 arasından 6 + 1 joker numara!</p>
+  </header>
+  
+  <!-- KOLON ÜRETİM PANELİ -->
+  <div class="panel">
+    <h2>🎲 Kolon Oluştur</h2>
+    <div class="controls">
+      <label for="colCount">Kolon Sayısı:</label>
+      <select id="colCount">
+        <option value="1">1 Kolon</option>
+        <option value="2">2 Kolon</option>
+        <option value="3">3 Kolon</option>
+        <option value="5">5 Kolon</option>
+        <option value="10">10 Kolon</option>
+      </select>
+      <button class="btn btn-random" onclick="generateRandom()">🎲 Rastgele Oyna</button>
+      <button class="btn btn-fav" onclick="generateFromFavorites()">⭐ Favorilerimden</button>
+      <button class="btn btn-stat" onclick="generateFromStats()">📊 İstatistikten</button>
+      <button class="btn btn-clear" onclick="clearResults()">🗑️ Temizle</button>
+    </div>
+    
+    <div id="results" class="columns-container"></div>
+  </div>
+  
+  <!-- FAVORİ SAYILAR -->
+  <div class="panel">
+    <h2>⭐ Favori Sayılarım</h2>
+    <p>En sevdiğin sayıları seç (en az 7 sayı seçmelisin ki joker de eklenebilsin):</p>
+    <div id="favGrid" class="fav-grid"></div>
+    <div class="info-box">
+      <strong>Seçili:</strong> <span id="favCount">0</span> sayı | 
+      <button class="btn btn-clear" style="padding: 5px 10px; font-size: 0.8em;" onclick="clearFavorites()">Favorileri Temizle</button>
+    </div>
+  </div>
+  
+  <!-- İSTATİSTİK -->
+  <div class="panel">
+    <h2>📊 En Çok Kazandıran Numaralar</h2>
+    <p>Geçmiş çekilişlerde en çok çıkan 20 numara:</p>
+    <div id="statsList" class="stats-list"></div>
+    <div class="info-box">
+      💡 Bu liste örnek istatistik verisidir. Gerçek uygulamada API'den çekilir.
+    </div>
+  </div>
+  
+  <footer>
+    🍀 Bol Şanslar! | Bu bir demo uygulamasıdır.
+  </footer>
+</div>
+
+<script>
+  // Örnek istatistik verisi (en çok çıkan 20 numara)
+  const topStats = [
+    { num: 5, count: 245 }, { num: 17, count: 238 }, { num: 23, count: 231 },
+    { num: 36, count: 228 }, { num: 42, count: 224 }, { num: 8, count: 219 },
+    { num: 54, count: 215 }, { num: 67, count: 211 }, { num: 73, count: 208 },
+    { num: 81, count: 205 }, { num: 12, count: 202 }, { num: 29, count: 198 },
+    { num: 38, count: 195 }, { num: 47, count: 192 }, { num: 59, count: 188 },
+    { num: 64, count: 185 }, { num: 76, count: 182 }, { num: 85, count: 179 },
+    { num: 14, count: 176 }, { num: 33, count: 173 }
+  ];
+  
+  let favorites = JSON.parse(localStorage.getItem('csl_favorites') || '[]');
+  let columnCounter = 0;
+  
+  // Benzersiz rastgele sayılar üret
+  function generateUniqueNumbers(pool, count) {
+    const nums = new Set();
+    while (nums.size < count) {
+      nums.add(pool[Math.floor(Math.random() * pool.length)]);
+    }
+    return Array.from(nums).sort((a, b) => a - b);
+  }
+  
+  // Kolon kartı oluştur
+  function createColumnCard(numbers, joker, type) {
+    columnCounter++;
+    const card = document.createElement('div');
+    card.className = 'column-card';
+    card.innerHTML = `
+      <div class="column-header">
+        <h3>Kolon #${columnCounter}</h3>
+        <span class="column-type">${type}</span>
+      </div>
+      <div class="balls">
+        ${numbers.map((n, i) => `<div class="ball" style="animation-delay:${i*0.1}s">${n}</div>`).join('')}
+        <div class="ball joker" style="animation-delay:${numbers.length*0.1}s" title="Joker">J: ${joker}</div>
+      </div>
+    `;
+    return card;
+  }
+  
+  // Rastgele kolon üret
+  function generateRandom() {
+    const count = parseInt(document.getElementById('colCount').value);
+    const results = document.getElementById('results');
+    const pool = Array.from({length: 90}, (_, i) => i + 1);
+    
+    for (let i = 0; i < count; i++) {
+      const nums = generateUniqueNumbers(pool, 6);
+      const joker = Math.floor(Math.random() * 90) + 1;
+      results.appendChild(createColumnCard(nums, joker, '🎲 Rastgele'));
+    }
+  }
+  
+  // Favorilerden kolon üret
+  function generateFromFavorites() {
+    if (favorites.length < 7) {
+      alert(`⚠️ En az 7 favori sayı seçmelisin! Şu an: ${favorites.length}`);
+      return;
+    }
+    const count = parseInt(document.getElementById('colCount').value);
+    const results = document.getElementById('results');
+    
+    for (let i = 0; i < count; i++) {
+      const nums = generateUniqueNumbers(favorites, 6);
+      const remaining = favorites.filter(f => !nums.includes(f));
+      const joker = remaining[Math.floor(Math.random() * remaining.length)];
+      results.appendChild(createColumnCard(nums, joker, '⭐ Favori'));
+    }
+  }
+  
+  // İstatistikten kolon üret
+  function generateFromStats() {
+    const count = parseInt(document.getElementById('colCount').value);
+    const results = document.getElementById('results');
+    const pool = topStats.map(s => s.num);
+    
+    for (let i = 0; i < count; i++) {
+      const nums = generateUniqueNumbers(pool, 6);
+      const joker = pool[Math.floor(Math.random() * pool.length)];
+      results.appendChild(createColumnCard(nums, joker, '📊 İstatistik'));
+    }
+  }
+  
+  // Sonuçları temizle
+  function clearResults() {
+    document.getElementById('results').innerHTML = '';
+    columnCounter = 0;
+  }
+  
+  // Favori grid oluştur
+  function renderFavGrid() {
+    const grid = document.getElementById('favGrid');
+    grid.innerHTML = '';
+    for (let i = 1; i <= 90; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'fav-num' + (favorites.includes(i) ? ' selected' : '');
+      btn.textContent = i;
+      btn.onclick = () => toggleFavorite(i);
+      grid.appendChild(btn);
+    }
+    document.getElementById('favCount').textContent = favorites.length;
+  }
+  
+  // Favori ekle/çıkar
+  function toggleFavorite(num) {
+    if (favorites.includes(num)) {
+      favorites = favorites.filter(f => f !== num);
+    } else {
+      favorites.push(num);
+    }
+    localStorage.setItem('csl_favorites', JSON.stringify(favorites));
+    renderFavGrid();
+  }
+  
+  // Favorileri temizle
+  function clearFavorites() {
+    if (confirm('Tüm favori sayılar silinsin mi?')) {
+      favorites = [];
+      localStorage.setItem('csl_favorites', JSON.stringify(favorites));
+      renderFavGrid();
+    }
+  }
+  
+  // İstatistik listesi oluştur
+  function renderStats() {
+    const list = document.getElementById('statsList');
+    list.innerHTML = topStats.map(s => `
+      <div class="stat-item">
+        <div class="num">${s.num}</div>
+        <div class="count">${s.count}× çıktı</div>
+      </div>
+    `).join('');
+  }
+  
+  // Başlangıç
+  renderFavGrid();
+  renderStats();
+</script>
+</body>
+</html>
